@@ -13,6 +13,7 @@ import { addCustomKnowledgePack, listKnowledgePacks, toggleKnowledgePack } from 
 import { installConnectorBridge, probeConnectors } from './connectors.js';
 
 const PORT = Number(process.argv[2] || process.env.PORT || 5200);
+const HOST = process.env.HOST || (PORT === 7860 ? '0.0.0.0' : '127.0.0.1');
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -267,7 +268,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, HOST, () => {
   const llm = resolveLlmConfig();
-  console.log(`GameSwarm Harness Studio -> http://127.0.0.1:${PORT}/  [mode: launchpad | llm: ${llm.provider}/${llm.model}]`);
+  console.log(`GameSwarm Harness Studio -> http://${HOST}:${PORT}/  [mode: launchpad | llm: ${llm.provider}/${llm.model}]`);
 });

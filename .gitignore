@@ -1,0 +1,11 @@
+# User-generated runtime workspaces & local state
+workspaces/
+.gameswarm/
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

@@ -1,0 +1,15 @@
+{
+  "name": "gameswarm",
+  "version": "1.0.0",
+  "description": "Open-Source Parallel Multi-File Game Development Swarm Workbench (Three.js 3D / 2D Pixel / Godot 4 / MCP / DGX Spark)",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "gameswarm": "./bin/gameswarm.mjs",
+    "gameswarm-mcp": "./bin/gameswarm_mcp.mjs"
+  },
+  "scripts": {
+    "start": "node src/server.mjs 5200",
+    "test": "node --test test/*.test.mjs"
+  }
+}

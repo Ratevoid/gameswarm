@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameSwarm — AI 游戏创作工作台 & 通用并发 Harness</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="studioShell" class="studio-shell home-mode">
+    <!-- ─── Zone 1: 54px Icon-Only Project Dock ─── -->
+    <aside class="dock">
+      <div class="dock-top">
+        <button id="btnGoHome" class="dock-brand" type="button" title="GameSwarm 主页 · 新建或接管任意游戏工程">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </button>
+        <div class="dock-sep"></div>
+        <div id="dockProjects" class="dock-projects"></div>
+        <button id="btnNewWs" class="dock-icon-btn" type="button" title="新建空白多文件工程">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button id="btnOpenWs" class="dock-icon-btn" type="button" title="打开任意本地游戏目录">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </div>
+
+      <div class="dock-bottom">
+        <button id="btnDockHub" class="dock-icon-btn" type="button" title="12 大实战知识库 & 6 大引擎连接器">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </button>
+        <button id="btnDockSettings" class="dock-icon-btn" type="button" title="接入任意模型 / DGX Spark / MCP">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ─── Launchpad Home (Zero Forced Pre-Baked Demos — Opens Clean Like Codex!) ─── -->
+    <section id="launchpadPane" class="launchpad-pane">
+      <header class="lp-topbar">
+        <div class="lp-brand-row">
+          <span>GameSwarm</span>
+          <span class="harness-chip">模型无关并发 Harness · Living Wiki</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button id="btnLpOpenHub" class="btn-subtle" type="button">能力与连接器 (12+6)</button>
+          <button id="btnLpSettings" class="btn-subtle" type="button">接入模型 / DGX Spark</button>
+        </div>
+      </header>
+
+      <div class="lp-center">
+        <div class="lp-hero-badge">
+          <span id="lpModelDot" class="dot-live"></span>
+          <span id="lpHeroStatus">Harness 就绪 · 零强制预设示例 · 接入任意模型即可从零造游戏或接管本地项目</span>
+        </div>
+
+        <h1 class="lp-title">你想做一款什么游戏？</h1>
+        <p class="lp-sub">
+          一句话从零并行生成真实多文件工程，或直接打开任意本地项目目录——自动建构 <strong>Living Project Wiki</strong>、按工种注入 <strong>12 大实战知识库</strong>，并连接 Unity / Blender / Godot 4 / Tripo3D / UE5。
+        </p>
+
+        <!-- Hero From-Scratch Creation Composer -->
+        <div class="lp-composer">
+          <textarea
+            id="lpIdeaInput"
+            class="lp-textarea"
+            placeholder="自由输入你的原创游戏构想，例如：做一个低多边形浮空群岛风帆滑翔探索游戏，穿过金色风环唤醒天空星盘；或输入一个 2D 像素动作 / Godot 4 原型想法…"
+          ></textarea>
+          <div class="lp-composer-bar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="lp-engine-pills" id="lpEnginePills">
+                <button class="lp-eng-pill active" data-eng="auto" type="button">自动判断引擎</button>
+                <button class="lp-eng-pill" data-eng="three3d" type="button">Three.js 3D</button>
+                <button class="lp-eng-pill" data-eng="pixel2d" type="button">2D Canvas</button>
+                <button class="lp-eng-pill" data-eng="godot4" type="button">Godot 4</button>
+              </div>
+              <button id="btnLpModelPill" class="model-selector-pill" type="button">
+                <span id="lpModelText">检测模型…</span>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+            <button id="btnLpGenerate" class="btn-publish" style="height:32px;padding:0 16px;font-size:12.5px" type="button">
+              从零并行生成 →
+            </button>
+          </div>
+        </div>
+
+        <!-- Live From-Scratch Generation Progress -->
+        <div id="lpGenProgress" class="lp-gen-progress">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600">
+            <span class="pulse-dot"></span>
+            <span id="lpGenTitle">正在调度 Harness 从零构建原创工程…</span>
+          </div>
+          <div id="lpGenRows" style="display:flex;flex-direction:column;gap:5px"></div>
+        </div>
+
+        <!-- Direct Local Repo Takeover + Clean Blank Architecture Starters -->
+        <div class="lp-actions-grid">
+          <div class="lp-card">
+            <div class="lp-card-title">
+              <span>直接接管任意本地游戏目录</span>
+              <span style="font-size:11px;color:var(--green);font-weight:500">自动建 Living Wiki</span>
+            </div>
+            <div class="lp-card-desc">支持现有 Three.js / Web 2D / Godot 4 / Unity / UE5 仓库，不写隐藏垃圾文件。</div>
+            <div style="display:flex;gap:7px">
+              <input id="lpLocalDirInput" class="text-input" type="text" placeholder="粘贴本地项目绝对路径，如 E:\my-game" />
+              <button id="btnLpOpenLocal" class="btn-subtle" type="button">接管目录</button>
+            </div>
+          </div>
+
+          <div class="lp-card">
+            <div class="lp-card-title">
+              <span>从纯净空白多文件架构起步</span>
+              <span style="font-size:11px;color:var(--text-3);font-weight:400">零预制剧情/Demo</span>
+            </div>
+            <div class="lp-card-desc">只建模块化骨架与并发分工契约，适合直接动手定制或安装引擎连接器。</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn-subtle" data-blank-tpl="three3d" type="button">Three.js 3D 空骨架</button>
+              <button class="btn-subtle" data-blank-tpl="pixel2d" type="button">2D Canvas 空骨架</button>
+              <button class="btn-subtle" data-blank-tpl="godot4" type="button">Godot 4 空骨架</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Readiness Strip (Real Machine Data) -->
+        <div class="lp-stats-strip">
+          <button id="lpCardModel" class="lp-stat-card" type="button">
+            <span class="lp-stat-k">模型无关 Harness</span>
+            <span id="lpStatModel" class="lp-stat-v">接入任意模型</span>
+            <span class="lp-stat-s">3 工种真并发 · 语法/契约双门禁 · 自动自愈</span>
+          </button>
+          <button id="lpCardKnowledge" class="lp-stat-card" type="button">
+            <span class="lp-stat-k">内置实战游戏开发知识库</span>
+            <span id="lpStatKnow" class="lp-stat-v">12 / 12 专家包已装配</span>
+            <span class="lp-stat-s">PBR 光影 · 打击感 · 零穿模 · 混音 · 引擎铁律</span>
+          </button>
+          <button id="lpCardConnectors" class="lp-stat-card" type="button">
+            <span class="lp-stat-k">多引擎 & 3D DCC 连接器</span>
+            <span id="lpStatConn" class="lp-stat-v">6 大连接器实时就绪</span>
+            <span id="lpStatConnSub" class="lp-stat-s">Unity · Blender · Godot 4 · Tripo3D · UE5 · MCP</span>
+          </button>
+        </div>
+
+        <!-- Recent User Projects (Shown ONLY when projects exist!) -->
+        <div id="lpRecentRow" class="lp-recent-row">
+          <span style="font-size:11.5px;color:var(--text-3)">继续最近创建的工程</span>
+          <div id="lpRecentChips" class="lp-recent-chips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Zone 2: Creator Chat Director ─── -->
+    <section class="chat-pane">
+      <header class="chat-header">
+        <div class="chat-title-group">
+          <span id="chatProjectTitle" class="chat-title">未打开工程</span>
+          <span class="harness-chip">3工种并行 Harness</span>
+        </div>
+        <button id="btnClearChat" class="dock-icon-btn" style="width:28px;height:28px" type="button" title="新对话">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </button>
+      </header>
+
+      <div id="chatFeed" class="chat-feed">
+        <div class="director-intro" id="directorIntro">
+          <strong id="introName">当前工程</strong>已就绪。你可以直接用自然语言提出任何画面、玩法、手感或音效改动——底层 <strong>Harness</strong> 会参考项目 Wiki 约束并自动路由 12 大实战知识库，并发落盘且实机验证。
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div id="ideaChips" class="idea-chips"></div>
+        <div class="composer-box">
+          <textarea
+            id="goalInput"
+            class="composer-input"
+            rows="2"
+            placeholder="告诉制作人你想演进的画面、玩法、机关或音效…"
+          ></textarea>
+          <div class="composer-foot">
+            <button id="btnModelPill" class="model-selector-pill" type="button" title="点击切换任意兼容模型 / NVIDIA DGX Spark">
+              <span id="modelDot" class="dot-live"></span>
+              <span id="modelNameText">连接模型…</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <button id="btnSend" class="btn-circle-send" type="button" title="发送改动需求 (Enter)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Zone 3: Massive Creator-First Stage ─── -->
+    <main class="stage-pane">
+      <header class="stage-bar">
+        <div class="stage-tabs" role="tablist">
+          <button class="stage-tab active" data-tab="game" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="11" r="1"/></svg>
+            游戏试玩
+          </button>
+          <button class="stage-tab" data-tab="wiki" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            项目 Wiki <span id="wikiTabVer" class="wiki-ver-pill" style="margin-left:2px">v1.0</span>
+          </button>
+          <button class="stage-tab" data-tab="canvas" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            视觉画布
+          </button>
+          <button class="stage-tab" data-tab="hub" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            能力与连接器 <span id="hubCountBadge" class="wiki-ver-pill" style="margin-left:2px;color:var(--warm);background:var(--warm-soft);border-color:rgba(245,158,11,0.28)">12+6</span>
+          </button>
+          <button class="stage-tab" data-tab="code" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            代码
+          </button>
+        </div>
+
+        <div class="stage-actions">
+          <span id="fpsBadge" class="fps-badge">60 FPS</span>
+          <button id="btnPlaytest" class="btn-subtle" type="button" title="让 Harness 自动跑一遍实机体检并拍照存证">自动试玩</button>
+          <button id="btnReload" class="btn-subtle" type="button">重玩</button>
+          <button id="btnPublish" class="btn-publish" type="button">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            导出分享
+          </button>
+        </div>
+      </header>
+
+      <div class="stage-body">
+        <!-- Tab 1: Full-Bleed Playable Game -->
+        <div id="view-game" class="stage-view active">
+          <iframe id="gameFrame" class="game-iframe" title="游戏实时预览"></iframe>
+          <div id="godotStage" class="godot-stage" style="display:none">
+            <div class="godot-card">
+              <span class="harness-chip" style="display:inline-block;margin-bottom:10px">Godot 4 原生工程 · GDScript 4 门禁已就绪</span>
+              <h3 id="godotTitle" style="font-size:17px;margin-bottom:6px">Godot 4 Workspace</h3>
+              <p style="font-size:13px;color:var(--text-2);line-height:1.65">
+                这是一个原生 Godot 4 多文件工程。你可以在左侧直接用自然语言提出玩法、美术或 HUD 改动，Harness 会并行修改多份 <code>.gd</code> 脚本并拦截 Godot 3 过时接口。
+              </p>
+              <div id="godotCmd" class="code-box">godot --path "."</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button id="btnCopyGodot" class="btn-publish" type="button">复制启动命令</button>
+                <button id="btnGodotToCode" class="btn-subtle" type="button">查看脚本与 Diff</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="errBar" class="err-bar">
+            <span id="errBarMsg" class="err-bar-msg"></span>
+            <button id="btnAutoFix" class="btn-publish" type="button">让 Harness 自动修复</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Living Project Wiki (项目 Wiki — Auto-Evolving Knowledge Graph) -->
+        <div id="view-wiki" class="stage-view">
+          <div class="wiki-shell">
+            <aside class="wiki-nav">
+              <div class="wiki-nav-head">
+                <div class="wiki-nav-title">
+                  <span>Living Wiki</span>
+                  <span id="wikiNavVer" class="wiki-ver-pill">v1.0</span>
+                </div>
+                <button id="btnWikiRebuild" class="btn-subtle" style="height:24px;padding:0 8px;font-size:11px" type="button" title="从真实源码重新扫描生成 Wiki">同步</button>
+              </div>
+              <input id="wikiSearchInput" class="wiki-search" type="text" placeholder="搜索实体、参数、决策…" />
+              <div id="wikiNavList" class="wiki-nav-list"></div>
+              <div class="wiki-nav-foot">
+                每次改造自动演进 · 持久化至 <code>.gameswarm/wiki/</code>，每轮自动注入 Harness 防止模型失忆。
+              </div>
+            </aside>
+            <div id="wikiMain" class="wiki-main"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Visual Moodboard & Time-Machine Canvas (视觉画布) -->
+        <div id="view-canvas" class="stage-view">
+          <div class="canvas-board">
+            <div>
+              <div class="board-section-title">
+                <span>实机画面时光机（每次改造自动留存画面对比）</span>
+                <span class="board-section-sub">点击任意版本卡片即可一键回滚，不用看代码</span>
+              </div>
+              <div id="snapGrid" class="snap-grid"></div>
+            </div>
+
+            <div class="board-two-col">
+              <div class="board-card">
+                <div class="board-section-title">
+                  <span>当前世界调色板</span>
+                  <span class="board-section-sub">自动从工程实时同步</span>
+                </div>
+                <div id="swatchGrid" class="swatch-grid"></div>
+              </div>
+
+              <div class="board-card">
+                <div class="board-section-title">
+                  <span>交互音效试听台</span>
+                  <span class="board-section-sub">点击试听程序化声效</span>
+                </div>
+                <div class="sfx-grid">
+                  <button class="sfx-pad" data-sfx="lantern" type="button"><span>点亮灯笼</span><span style="color:var(--warm)">▶</span></button>
+                  <button class="sfx-pad" data-sfx="firefly" type="button"><span>捕捉萤火虫</span><span style="color:var(--warm)">▶</span></button>
+                  <button class="sfx-pad" data-sfx="dash" type="button"><span>轻跃冲刺</span><span style="color:var(--warm)">▶</span></button>
+                  <button class="sfx-pad" data-sfx="celebrate" type="button"><span>全岛庆典</span><span style="color:var(--warm)">▶</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Connectors & 12 Built-In Battle-Tested Knowledge Packs (能力与连接器) -->
+        <div id="view-hub" class="stage-view">
+          <div class="hub-scroll">
+            <section class="hub-section">
+              <div class="board-section-title" style="margin-bottom:0">
+                <span>多引擎与 3D DCC 实时连接器（自动探测本机环境 · 一键安装桥接）</span>
+                <span class="board-section-sub">Unity · Blender · Godot 4 · Tripo3D · Unreal 5 · MCP</span>
+              </div>
+              <div id="connGrid" class="conn-grid"></div>
+            </section>
+
+            <section class="hub-section">
+              <div class="board-section-title" style="margin-bottom:0">
+                <span>内置 12 大实战游戏开发知识库（Harness 自动按工种检索注入）</span>
+                <span id="knowActiveCount" class="board-section-sub">已启用 12 个专家包</span>
+              </div>
+              <div id="knowCatPills" class="cat-pills"></div>
+              <div id="knowGrid" class="know-grid"></div>
+              <div class="custom-know-form">
+                <input id="customKnowName" class="text-input" type="text" placeholder="沉淀新实战知识点标题，例如：魂系 Boss 韧性与招式前摇规范" />
+                <input id="customKnowRule" class="text-input" type="text" placeholder="输入核心工程铁律（每轮并发改造自动遵守）" />
+                <button id="btnAddKnowledge" class="btn-publish" type="button">+ 写入知识库</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Tab 5: Tucked Developer Code & Multi-File Diff Drawer (代码) -->
+        <div id="view-code" class="stage-view">
+          <div class="dev-shell">
+            <div id="devFileTree" class="dev-tree"></div>
+            <div class="dev-main">
+              <div class="dev-subbar">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <button id="btnDevModeDiff" class="btn-subtle" type="button">最近一轮多文件 Diff</button>
+                  <button id="btnDevModeEdit" class="btn-subtle" type="button">源码编辑</button>
+                  <span id="devPathLabel" style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-3)"></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <button id="btnDevRollback" class="btn-subtle" type="button" style="display:none;color:var(--warm)">回滚本轮改动</button>
+                  <button id="btnDevSave" class="btn-publish" type="button" style="display:none">保存并热重载</button>
+                </div>
+              </div>
+              <div id="devDiffPane" class="diff-scroll"></div>
+              <textarea id="devEditor" class="code-editor" spellcheck="false" style="display:none"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ─── Modal: New / Open Workspace ─── -->
+  <div id="wsModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="wsModalTitle" style="font-size:14px">新建游戏项目</h3>
+        <button class="btn-subtle" data-close="wsModal" type="button">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:6px">
+          <button id="wsTabCreate" class="btn-publish" type="button">新建模板游戏</button>
+          <button id="wsTabOpen" class="btn-subtle" type="button">打开任意本地目录</button>
+        </div>
+
+        <div id="wsPanelCreate" style="display:flex;flex-direction:column;gap:12px">
+          <div class="field-group">
+            <label class="field-label" for="newWsName">游戏名称</label>
+            <input id="newWsName" class="text-input" type="text" placeholder="例如：starlight-isle 或 knight-godot4" />
+          </div>
+          <div class="field-group">
+            <span class="field-label">选择起步类型</span>
+            <div class="tpl-grid">
+              <button class="tpl-card selected" data-tpl="three3d" type="button">
+                <strong>Three.js 3D 空骨架</strong>
+                <span>离线 PBR 3D 模块化空架构与实时遥测桥</span>
+              </button>
+              <button class="tpl-card" data-tpl="pixel2d" type="button">
+                <strong>2D Canvas 空骨架</strong>
+                <span>像素对齐 2D 物理空架构与热重载桥</span>
+              </button>
+              <button class="tpl-card" data-tpl="godot4" type="button">
+                <strong>Godot 4 原生空骨架</strong>
+                <span>project.godot + 3 份并行 GDScript 4</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="wsPanelOpen" style="display:none;flex-direction:column;gap:10px">
+          <div class="field-group">
+            <label class="field-label" for="openWsDir">本地工程绝对路径（Three.js / Web 2D / Godot 4 均可）</label>
+            <input id="openWsDir" class="text-input" type="text" placeholder="例如：E:\my-games\demo-project" />
+          </div>
+          <p style="font-size:12px;color:var(--text-3)">Harness 会直接读取你的项目并自动划分无冲突并行切片，不写入隐藏垃圾文件。</p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-subtle" data-close="wsModal" type="button">取消</button>
+        <button id="btnConfirmWs" class="btn-publish" type="button">创建并开始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Modal: Plug-in ANY Model / NVIDIA DGX Spark / MCP Harness Settings ─── -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 style="font-size:14px">接入任意模型（GameSwarm Harness）</h3>
+        <button class="btn-subtle" data-close="settingsModal" type="button">关闭</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+          GameSwarm 底层是模型无关的并发 <strong>Agent Harness</strong>：接入任意 OpenAI 兼容模型（云端或本地 NVIDIA DGX Spark），即可自动获得 3 工种并行编辑、语法与导出契约门禁、失败自动自愈与时光机回滚能力。
+        </p>
+        <div class="field-group">
+          <span class="field-label">一键填入端点预设</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button class="btn-subtle" data-preset="dgx" type="button">NVIDIA DGX Spark (本地 vLLM)</button>
+            <button class="btn-subtle" data-preset="modelscope" type="button">ModelScope API-Inference</button>
+            <button class="btn-subtle" data-preset="ollama" type="button">Ollama 本地模型</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgBaseUrl">API Base URL</label>
+          <input id="cfgBaseUrl" class="text-input" type="text" placeholder="https://api-inference.modelscope.cn/v1" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgModel">模型名称</label>
+          <input id="cfgModel" class="text-input" type="text" placeholder="Qwen/Qwen3-Coder-30B-A3B-Instruct" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgApiKey">API Key（本地 DGX / Ollama 可留空或填 local）</label>
+          <input id="cfgApiKey" class="text-input" type="password" placeholder="留空则保持当前密钥" />
+        </div>
+        <div class="field-group" style="padding-top:8px;border-top:1px solid var(--line-1)">
+          <span class="field-label">外接 Claude Code / Codex / Cursor（MCP Server）</span>
+          <pre class="code-box" style="margin:0">{
+  "mcpServers": {
+    "gameswarm": { "command": "node", "args": ["bin/gameswarm_mcp.mjs"] }
+  }
+}</pre>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnTestLlm" class="btn-subtle" type="button" style="margin-right:auto">测试模型连通性</button>
+        <button class="btn-subtle" data-close="settingsModal" type="button">关闭</button>
+        <button id="btnSaveLlm" class="btn-publish" type="button">保存并应用</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

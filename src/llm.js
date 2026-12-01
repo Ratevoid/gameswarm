@@ -93,7 +93,7 @@ export function resolveLlmConfig(explicit = {}) {
       ready: true,
       provider: 'modelscope',
       baseUrl: 'https://api-inference.modelscope.cn/v1',
-      model: model || 'Qwen/Qwen2.5-Coder-32B-Instruct',
+      model: model || 'Qwen/Qwen3.5-35B-A3B',
       apiKey: process.env.MODELSCOPE_API_KEY.trim(),
       headers: {},
     };
